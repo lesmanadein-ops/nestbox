@@ -1,0 +1,1109 @@
+package org.nestbox.app
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import java.text.DateFormat
+import java.util.Date
+
+/** Everything the home screen shows (cards K4, K5). */
+data class HomeState(
+    val containers: List<Library.Container> = emptyList(),
+    /** Bytes each container takes, by id, once counted. */
+    val sizes: Map<String, Long> = emptyMap(),
+    val roms: List<Library.Rom> = emptyList(),
+    /** Each slot's guest ([VmClient.slots]): the phones that run (card P5). */
+    val statuses: List<VmStateMachine.Status> = emptyList(),
+    val job: VmClient.Job = VmClient.Job(),
+    /** The job's end message has been read. */
+    val jobDismissed: Boolean = false,
+    /** The last install from the home screen: the phone, and how it went. */
+    val installStatus: Pair<String, String>? = null,
+    /** The phone check found a problem (card K6): what it is. */
+    val checkProblem: String? = null,
+    /** This phone's screen, if a guest can have it (card K8): the recommended one. */
+    val hostScreen: Library.Screen? = null,
+    /** The update check (card R8): running, or what it found. */
+    val updateChecking: Boolean = false,
+    val update: Updates.Result? = null,
+    /** The latest builds of the installed ROMs, as the last check found them. */
+    val romCheck: Updates.RomCheck = Updates.RomCheck(),
+    /** This phone runs 32-bit code ([Library.Rom.needs32Bit] needs it). */
+    val host32Bit: Boolean = true,
+    /** The APK has `nb-a32`, so 32-bit code runs translated where the phone cannot run it ([Vm.canTranslate32]). */
+    val canTranslate32: Boolean = false,
+    /** Containers with a last screen to show ([LastScreen]). */
+    val lastScreens: Set<String> = emptySet(),
+    /** The app's version, for About. */
+    val appVersion: String = "",
+) {
+    /** Guests whose system has 32-bit code can start. */
+    val canRun32: Boolean get() = Vm.canRun32(canTranslate32, host32Bit)
+
+    /** They start, but their 32-bit code runs translated (slower). */
+    val translates32: Boolean get() = !host32Bit && canTranslate32
+
+    /** Installed ROMs with a later build in the latest release, by id, and that build. */
+    val romUpdates: Map<String, String> get() = Updates.romUpdates(roms, romCheck.builds)
+
+    /** [id]'s status ([VmClient.statusOf]). */
+    fun statusOf(id: String): VmStateMachine.Status = VmStateMachine.statusOf(statuses, id)
+
+    /** The phones that run (starting and stopping too). */
+    val running: Set<String> get() = statuses.filter { it.state != VmState.STOPPED }.mapNotNull { it.containerId }.toSet()
+}
+
+/** What the home screen asks for; the activity does it. */
+interface HomeActions {
+    fun start(containerId: String)
+    fun stop(containerId: String)
+    fun open(containerId: String)
+    fun installApp(containerId: String)
+    fun create(romId: String, name: String, screen: Library.Screen)
+    fun delete(containerId: String)
+    fun importFile()
+    fun importUrl(url: String)
+    fun deleteRom(romId: String)
+    /** Import the unsigned ROM after all. */
+    fun confirmUnsigned()
+    fun dismissJob()
+    fun openChecks()
+    fun openSettings(containerId: String)
+    fun openLicences()
+    /** Asks GitHub for the latest release (the user's request only). */
+    fun checkUpdates()
+    fun dismissUpdate()
+    fun openPage(url: String)
+}
+
+/** The home screen's two tabs. */
+enum class HomeTab { PHONES, SYSTEMS }
+
+const val PROJECT_PAGE = "https://github.com/${Updates.REPO}"
+
+fun formatBytes(b: Long): String = when {
+    b >= 1L shl 30 -> "%.1f GB".format(b / (1L shl 30).toDouble())
+    b >= 1L shl 20 -> "%d MB".format(b shr 20)
+    else -> "%d KB".format(b shr 10)
+}
+
+/**
+ * The home screen (settings-logs.md section 6): a top bar with the app's
+ * menu, and two tabs, the virtual phones and the systems (ROMs) they are
+ * made from.
+ *
+ * [preview]: a running guest's screen on its card, by container id
+ * (GuestPreview); [lastScreen]: a stopped one's screen when last seen
+ * (LastScreenImage); [stats]: a running one's stats (VmStatsDialog).
+ * The activity gives them; tests leave them out.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    state: HomeState,
+    actions: HomeActions,
+    modifier: Modifier = Modifier,
+    preview: @Composable (String) -> Unit = {},
+    lastScreen: @Composable (String) -> Unit = {},
+    stats: @Composable (Library.Container, onDismiss: () -> Unit) -> Unit = { _, _ -> },
+) {
+    var tab by rememberSaveable { mutableStateOf(HomeTab.PHONES) }
+    var creating by remember { mutableStateOf(false) }
+    var about by remember { mutableStateOf(false) }
+    val busy = state.job.state == VmJobs.RUNNING
+
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Image(painterResource(R.drawable.nestbox_logo), contentDescription = null, modifier = Modifier.size(32.dp))
+                        Text("Nestbox")
+                    }
+                },
+                actions = { AppMenu(state, actions, onAbout = { about = true }) },
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = tab == HomeTab.PHONES,
+                    onClick = { tab = HomeTab.PHONES },
+                    icon = { Icon(NbIcons.Smartphone, contentDescription = null) },
+                    label = { Text("Phones") },
+                    modifier = Modifier.testTag("tab-phones"),
+                )
+                NavigationBarItem(
+                    selected = tab == HomeTab.SYSTEMS,
+                    onClick = { tab = HomeTab.SYSTEMS },
+                    icon = {
+                        val updates = state.romUpdates.size
+                        BadgedBox(badge = { if (updates > 0) Badge { Text("$updates") } }) {
+                            Icon(NbIcons.Layers, contentDescription = if (updates > 0) "Updates available" else null)
+                        }
+                    },
+                    label = { Text("Systems") },
+                    modifier = Modifier.testTag("tab-systems"),
+                )
+            }
+        },
+        floatingActionButton = {
+            if (tab == HomeTab.PHONES && state.roms.isNotEmpty() && !busy) {
+                ExtendedFloatingActionButton(
+                    onClick = { creating = true },
+                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                    text = { Text("New virtual phone") },
+                    modifier = Modifier.testTag("new-phone"),
+                )
+            }
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            // Above the lists, not in them: an item added above the first
+            // one shown stays out of sight.
+            val j = state.job
+            if (j.state == VmJobs.RUNNING ||
+                (j.state in listOf(VmJobs.DONE, VmJobs.FAILED) && !state.jobDismissed && j.message != null)
+            ) {
+                Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).testTag("job")) { JobBanner(state, actions) }
+            }
+            val content = Modifier.fillMaxWidth().weight(1f)
+            when (tab) {
+                HomeTab.PHONES -> PhonesTab(state, actions, content, preview, lastScreen, stats, onGetSystem = { tab = HomeTab.SYSTEMS })
+                HomeTab.SYSTEMS -> SystemsTab(state, actions, content)
+            }
+        }
+    }
+
+    if (creating) {
+        CreateDialog(state.roms, state.hostScreen, state.canRun32, onDismiss = { creating = false }) { romId, name, screen ->
+            creating = false
+            actions.create(romId, name, screen)
+        }
+    }
+    if (about) AboutDialog(state.appVersion, actions, onDismiss = { about = false })
+    state.update?.let { UpdateDialog(it, state, actions, onShowSystems = { tab = HomeTab.SYSTEMS }) }
+    if (state.job.state == VmJobs.NEEDS_CONFIRMATION && !state.jobDismissed) {
+        AlertDialog(
+            onDismissRequest = actions::dismissJob,
+            icon = { Icon(Icons.Filled.Warning, contentDescription = null) },
+            title = { Text("Unsigned ROM") },
+            text = { Text(state.job.message ?: "This ROM is not signed.") },
+            confirmButton = { TextButton(onClick = actions::confirmUnsigned) { Text("Import anyway") } },
+            dismissButton = { TextButton(onClick = actions::dismissJob) { Text("Cancel") } },
+        )
+    }
+}
+
+/** The top bar's menu: what is not about one phone or one system. */
+@Composable
+private fun AppMenu(state: HomeState, actions: HomeActions, onAbout: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    IconButton(onClick = { open = true }, modifier = Modifier.testTag("app-menu")) {
+        Icon(Icons.Filled.MoreVert, contentDescription = "More")
+    }
+    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenuItem(
+            text = { Text("Phone check") },
+            leadingIcon = { Icon(Icons.Filled.CheckCircle, contentDescription = null) },
+            onClick = { open = false; actions.openChecks() },
+        )
+        DropdownMenuItem(
+            text = { Text(if (state.updateChecking) "Checking…" else "Check for updates") },
+            leadingIcon = { Icon(Icons.Filled.Refresh, contentDescription = null) },
+            enabled = !state.updateChecking,
+            onClick = { open = false; actions.checkUpdates() },
+        )
+        DropdownMenuItem(
+            text = { Text("Licences") },
+            leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
+            onClick = { open = false; actions.openLicences() },
+        )
+        DropdownMenuItem(
+            text = { Text("About Nestbox") },
+            leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
+            onClick = { open = false; onAbout() },
+        )
+    }
+}
+
+/** What both tabs' lists show first: a phone-check problem. */
+private fun LazyListScope.banners(state: HomeState, actions: HomeActions) {
+    state.checkProblem?.let { problem ->
+        item(key = "check-problem") {
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                ),
+                modifier = Modifier.fillMaxWidth().testTag("check-problem"),
+            ) {
+                Row(
+                    Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(Icons.Filled.Warning, contentDescription = null)
+                    Text(problem, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    TextButton(onClick = actions::openChecks) { Text("Fix…") }
+                }
+            }
+        }
+    }
+}
+
+/** The running job, or how the last one ended. */
+@Composable
+private fun JobBanner(state: HomeState, actions: HomeActions) {
+    val j = state.job
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        if (j.state == VmJobs.RUNNING) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row {
+                    Text(
+                        when (j.kind) {
+                            VmJobs.IMPORT_ROM -> "Importing ROM…"
+                            VmJobs.CREATE_CONTAINER -> "Creating virtual phone…"
+                            VmJobs.DELETE_CONTAINER -> "Deleting virtual phone…"
+                            else -> "Deleting ROM…"
+                        },
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (j.total > 0) {
+                        Text("${(100L * j.done / j.total).toInt()} %", style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+                if (j.total > 0) {
+                    LinearProgressIndicator(progress = { j.done.toFloat() / j.total }, modifier = Modifier.fillMaxWidth())
+                } else {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+            }
+        } else {
+            Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    j.message.orEmpty(),
+                    color = if (j.state == VmJobs.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSecondaryContainer,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                TextButton(onClick = actions::dismissJob) { Text("OK") }
+            }
+        }
+    }
+}
+
+private val listPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp)
+
+@Composable
+private fun PhonesTab(
+    state: HomeState,
+    actions: HomeActions,
+    modifier: Modifier,
+    preview: @Composable (String) -> Unit,
+    lastScreen: @Composable (String) -> Unit,
+    stats: @Composable (Library.Container, () -> Unit) -> Unit,
+    onGetSystem: () -> Unit,
+) {
+    // The running ones (starting and stopping too) first, under their own heading.
+    val running = state.running
+    var statsFor by remember { mutableStateOf<String?>(null) }
+    val list = rememberLazyListState()
+    // A phone that starts moves up to the others that run: follow it there.
+    var before by remember { mutableStateOf(running) }
+    LaunchedEffect(running) {
+        if ((running - before).isNotEmpty()) list.animateScrollToItem(0)
+        before = running
+    }
+    LazyColumn(
+        modifier.testTag("phones"),
+        state = list,
+        contentPadding = listPadding,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        banners(state, actions)
+        if (state.containers.isEmpty()) {
+            item(key = "empty") { NoPhones(state.roms.isEmpty(), onGetSystem) }
+        }
+        val (on, off) = state.containers.partition { it.id in running }
+        if (on.isNotEmpty()) {
+            item(key = "running-title") { GroupTitle("Running") }
+            items(on, key = { it.id }) { c -> PhoneCard(c, state, actions, preview, lastScreen, onStats = { statsFor = c.id }) }
+        }
+        if (off.isNotEmpty() && on.isNotEmpty()) item(key = "stopped-title") { GroupTitle("Not running") }
+        items(off, key = { it.id }) { c -> PhoneCard(c, state, actions, preview, lastScreen, onStats = {}) }
+    }
+    // Only while it runs; closed when it stops.
+    LaunchedEffect(running) { if (statsFor !in running) statsFor = null }
+    state.containers.firstOrNull { it.id == statsFor && it.id in running }?.let { c -> stats(c) { statsFor = null } }
+}
+
+@Composable
+private fun GroupTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 4.dp).testTag("group-$text"),
+    )
+}
+
+@Composable
+private fun NoPhones(noSystems: Boolean, onGetSystem: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 48.dp, start = 16.dp, end = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Image(painterResource(R.drawable.nestbox_logo), contentDescription = null, modifier = Modifier.size(112.dp))
+        Text("No virtual phones yet", style = MaterialTheme.typography.titleLarge)
+        Text(
+            if (noSystems) "A virtual phone runs a system (an Android version). Get one first, then create a virtual phone from it."
+            else "Create one with New virtual phone.",
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (noSystems) {
+            Button(onClick = onGetSystem) {
+                Icon(NbIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Get a system")
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhoneCard(
+    c: Library.Container,
+    state: HomeState,
+    actions: HomeActions,
+    preview: @Composable (String) -> Unit,
+    lastScreen: @Composable (String) -> Unit,
+    onStats: () -> Unit,
+) {
+    val s = state.statusOf(c.id)
+    val busy = state.job.state == VmJobs.RUNNING
+    // It runs (or starts, or stops).
+    val mine = s.state != VmState.STOPPED
+    val live = mine && s.state == VmState.RUNNING
+    val cannotRun = c.needs32Bit && !state.canRun32
+    var deleting by remember { mutableStateOf(false) }
+    // A running phone's card stands out in the logo's teal.
+    val colors = MaterialTheme.colorScheme
+    val subtle = if (mine) colors.onPrimaryContainer.copy(alpha = 0.75f) else colors.onSurfaceVariant
+
+    Card(
+        colors = if (mine) {
+            CardDefaults.cardColors(containerColor = colors.primaryContainer, contentColor = colors.onPrimaryContainer)
+        } else {
+            CardDefaults.cardColors(containerColor = colors.surfaceContainerLow)
+        },
+        border = if (mine) BorderStroke(1.dp, colors.primary.copy(alpha = 0.6f)) else null,
+        modifier = Modifier.fillMaxWidth().testTag("container-${c.id}"),
+    ) {
+        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            // The screen: live while it runs, as last seen while stopped.
+            Box(
+                Modifier.size(width = 104.dp, height = 184.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                when {
+                    live -> preview(c.id)
+                    !mine && c.id in state.lastScreens -> lastScreen(c.id)
+                    else -> ScreenPlaceholder(c.androidApi, mine)
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Text(
+                        c.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(top = 10.dp),
+                    )
+                    PhoneMenu(c, mine, live, busy, actions, onDelete = { deleting = true })
+                }
+                StatusLabel(if (mine) s.state else VmState.STOPPED)
+                val rom = state.roms.firstOrNull { it.id == c.romId }?.name ?: c.romId
+                Text(
+                    listOfNotNull(rom, "${c.screen.width} × ${c.screen.height}", state.sizes[c.id]?.let { formatBytes(it) })
+                        .joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = subtle,
+                    modifier = Modifier.testTag("container-${c.id}-details"),
+                )
+                // Why its last start failed.
+                s.error?.takeIf { !mine }?.let {
+                    Text(
+                        it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("container-${c.id}-error"),
+                    )
+                }
+                if (cannotRun) {
+                    Text(
+                        "Its system needs 32-bit support, which this phone does not have: it cannot start.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                } else if (c.needs32Bit && (state.translates32 || (state.canTranslate32 && c.settings.translate32))) {
+                    Text(
+                        "Its system's 32-bit code runs translated: slower than on a phone with 32-bit support.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = subtle,
+                        modifier = Modifier.testTag("container-${c.id}-translated"),
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (mine) {
+                        Button(onClick = { actions.open(c.id) }, enabled = live) { Text("Open") }
+                        OutlinedButton(onClick = { actions.stop(c.id) }, enabled = s.state != VmState.STOPPING) {
+                            Icon(NbIcons.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Stop")
+                        }
+                        if (live) {
+                            FilledTonalIconButton(onClick = onStats, modifier = Modifier.testTag("stats-${c.id}")) {
+                                Icon(NbIcons.Stats, contentDescription = "Stats")
+                            }
+                        }
+                    } else {
+                        Button(
+                            onClick = { actions.start(c.id) },
+                            enabled = !busy && !cannotRun,
+                            contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                        ) {
+                            Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Start")
+                        }
+                    }
+                }
+                if (mine) state.installStatus?.takeIf { it.first == c.id }?.let { Text(it.second, style = MaterialTheme.typography.bodySmall) }
+            }
+        }
+    }
+
+    if (deleting) {
+        AlertDialog(
+            onDismissRequest = { deleting = false },
+            icon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+            title = { Text("Delete ${c.name}?") },
+            text = { Text("Its apps and data are deleted for good. Files in its Shared folder stay on the phone.") },
+            confirmButton = {
+                TextButton(onClick = { deleting = false; actions.delete(c.id) }, modifier = Modifier.testTag("confirm-delete")) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = { TextButton(onClick = { deleting = false }) { Text("Cancel") } },
+        )
+    }
+}
+
+/** A phone's ⋮ menu: what is used less often than start, open and stop. */
+@Composable
+private fun PhoneMenu(c: Library.Container, mine: Boolean, live: Boolean, busy: Boolean, actions: HomeActions, onDelete: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.testTag("menu-${c.id}")) {
+            Icon(Icons.Filled.MoreVert, contentDescription = "More for ${c.name}")
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (live) {
+                DropdownMenuItem(
+                    text = { Text("Install app…") },
+                    leadingIcon = { Icon(NbIcons.Download, contentDescription = null) },
+                    onClick = { open = false; actions.installApp(c.id) },
+                )
+            }
+            DropdownMenuItem(
+                text = { Text("Settings") },
+                leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                onClick = { open = false; actions.openSettings(c.id) },
+            )
+            if (!mine) {
+                DropdownMenuItem(
+                    text = { Text("Delete") },
+                    leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                    enabled = !busy,
+                    onClick = { open = false; onDelete() },
+                )
+            }
+        }
+    }
+}
+
+/** Where a phone's screen goes before it has been seen: its Android version on a dark screen. */
+@Composable
+private fun ScreenPlaceholder(api: Int, starting: Boolean) {
+    Box(
+        Modifier
+            .size(width = 84.dp, height = 168.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFF1A2120)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (starting) {
+            LinearProgressIndicator(Modifier.width(48.dp))
+        } else {
+            AndroidBadge(api, size = 32.dp, darkBackground = true)
+        }
+    }
+}
+
+/** Stopped, starting, running, stopping: a dot and the word. */
+@Composable
+private fun StatusLabel(state: Int) {
+    val (text, dot) = when (state) {
+        VmState.RUNNING -> "Running" to StatusColors.ok()
+        VmState.STARTING -> "Starting…" to StatusColors.warn()
+        VmState.STOPPING -> "Stopping…" to StatusColors.warn()
+        else -> "Stopped" to MaterialTheme.colorScheme.outline
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
+        Text(text, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+private fun SystemsTab(state: HomeState, actions: HomeActions, modifier: Modifier) {
+    val busy = state.job.state == VmJobs.RUNNING
+    var deletingRom by remember { mutableStateOf<Library.Rom?>(null) }
+    var askingUrl by remember { mutableStateOf(false) }
+    val updates = state.romUpdates
+    // Which catalog entry the running import is, to show it there.
+    var downloading by remember { mutableStateOf<String?>(null) }
+    val downloadingNow = downloading.takeIf { busy && state.job.kind == VmJobs.IMPORT_ROM }
+
+    LazyColumn(modifier.testTag("systems"), contentPadding = listPadding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        banners(state, actions)
+        item(key = "installed-title") { InstalledTitle(state, updates, actions) }
+        if (state.roms.isEmpty()) {
+            item(key = "installed-none") {
+                Text(
+                    "No system installed yet. Download one below.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        items(state.roms.sortedWith(compareBy({ it.androidApi }, { it.name })), key = { "rom-" + it.id }) { r ->
+            val entry = RomCatalog.entries.firstOrNull { it.id == r.id }
+            InstalledRom(
+                r,
+                state,
+                busy,
+                update = updates[r.id].takeIf { entry != null },
+                updating = downloadingNow == r.id,
+                onUpdate = {
+                    if (entry != null) {
+                        downloading = entry.id
+                        actions.importUrl(entry.url)
+                    }
+                },
+                onDelete = { deletingRom = r },
+            )
+        }
+
+        item(key = "catalog-title") {
+            Column(Modifier.padding(top = 16.dp)) {
+                SectionTitle("Download")
+                Text(
+                    "Nestbox's own builds of Android, from the project's latest release on GitHub. " +
+                        "Each is checked against the project's signature before it is installed.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        items(RomCatalog.entries, key = { "cat-" + it.id }) { e ->
+            CatalogRow(
+                e,
+                installed = state.roms.any { it.id == e.id },
+                running = downloadingNow == e.id,
+                enabled = !busy,
+                translated = e.only32Bit && !state.host32Bit,
+                cannotRun = e.only32Bit && !state.canRun32,
+            ) {
+                downloading = e.id
+                actions.importUrl(e.url)
+            }
+        }
+
+        item(key = "other-title") {
+            Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionTitle("Other ROMs")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = actions::importFile, enabled = !busy) {
+                        Icon(NbIcons.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Import ROM…")
+                    }
+                    OutlinedButton(onClick = { askingUrl = true }, enabled = !busy) {
+                        Icon(NbIcons.Link, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Download ROM…")
+                    }
+                }
+            }
+        }
+    }
+
+    deletingRom?.let { r ->
+        AlertDialog(
+            onDismissRequest = { deletingRom = null },
+            icon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+            title = { Text("Delete ${r.name}?") },
+            text = { Text("Virtual phones made from it keep working; new ones cannot be made from it.") },
+            confirmButton = {
+                TextButton(onClick = { deletingRom = null; actions.deleteRom(r.id) }, modifier = Modifier.testTag("confirm-delete")) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = { TextButton(onClick = { deletingRom = null }) { Text("Cancel") } },
+        )
+    }
+    if (askingUrl) {
+        // The latest release's ROM (card R8); any other https address works.
+        var url by remember { mutableStateOf(Updates.ROM_URL) }
+        AlertDialog(
+            onDismissRequest = { askingUrl = false },
+            title = { Text("Download a ROM") },
+            text = {
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = { url = it.trim() },
+                    label = { Text("Package address (https)") },
+                    singleLine = true,
+                    modifier = Modifier.testTag("rom-url"),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = url.startsWith("https://") && url.length > 8,
+                    onClick = { askingUrl = false; actions.importUrl(url) },
+                    modifier = Modifier.testTag("rom-url-download"),
+                ) { Text("Download") }
+            },
+            dismissButton = { TextButton(onClick = { askingUrl = false }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
+    )
+}
+
+/** The installed systems' title, with the check for later builds of them. */
+@Composable
+private fun InstalledTitle(state: HomeState, updates: Map<String, String>, actions: HomeActions) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            SectionTitle("Installed")
+            if (state.roms.isNotEmpty() && state.romCheck.time > 0) {
+                val day = remember(state.romCheck.time) {
+                    DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(state.romCheck.time))
+                }
+                Text(
+                    when (updates.size) {
+                        0 -> "No updates found on $day."
+                        1 -> "1 update available."
+                        else -> "${updates.size} updates available."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("rom-check"),
+                )
+            }
+        }
+        if (state.roms.isNotEmpty()) {
+            TextButton(onClick = actions::checkUpdates, enabled = !state.updateChecking, modifier = Modifier.testTag("check-roms")) {
+                Text(if (state.updateChecking) "Checking…" else "Check for updates")
+            }
+        }
+    }
+}
+
+@Composable
+private fun InstalledRom(
+    r: Library.Rom,
+    state: HomeState,
+    busy: Boolean,
+    /** A later build in the latest release. */
+    update: String?,
+    /** Which is being downloaded. */
+    updating: Boolean,
+    onUpdate: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth().testTag("rom-${r.id}"),
+    ) {
+        Row(
+            Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AndroidBadge(r.androidApi)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(r.name, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    listOfNotNull(
+                        Library.androidVersion(r.androidApi)?.let { "Android $it" },
+                        "API ${r.androidApi}",
+                        if (r.verified) "verified" else "unverified",
+                        formatBytes(r.bytes),
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (r.verified) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                )
+                r.buildVersion?.let {
+                    Text("Build $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (update != null) {
+                    Text(
+                        "Build $update is available. Virtual phones you already made keep their build; new ones get the update.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    if (updating) {
+                        Text("Updating…", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    } else {
+                        FilledTonalButton(onClick = onUpdate, enabled = !busy, modifier = Modifier.testTag("update-rom-${r.id}")) {
+                            Text("Update")
+                        }
+                    }
+                }
+                if (r.needs32Bit && !state.host32Bit) {
+                    Text(
+                        if (state.canRun32) Library.TRANSLATED_32_BIT else Library.NO_32_BIT,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (state.canRun32) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("rom-${r.id}-32bit"),
+                    )
+                }
+            }
+            IconButton(onClick = onDelete, enabled = !busy, modifier = Modifier.testTag("delete-rom-${r.id}")) {
+                Icon(Icons.Filled.Delete, contentDescription = "Delete ${r.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CatalogRow(
+    e: RomCatalog.Entry,
+    installed: Boolean,
+    running: Boolean,
+    enabled: Boolean,
+    /** Its 32-bit code would run translated here. */
+    translated: Boolean,
+    cannotRun: Boolean,
+    onDownload: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("catalog-${e.id}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        AndroidBadge(e.androidApi)
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(e.title, style = MaterialTheme.typography.bodyLarge)
+                if (e.recommended) {
+                    Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                        Text(
+                            "Start here",
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+            }
+            Text(
+                listOfNotNull(
+                    "${e.year}",
+                    "about ${e.sizeMb} MB",
+                    if (e.only32Bit) "32-bit" else null,
+                    if (e.only64Bit) "64-bit apps only" else null,
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (cannotRun) {
+                Text(Library.NO_32_BIT, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            } else if (translated) {
+                Text(Library.TRANSLATED_32_BIT, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        when {
+            running -> Text("Downloading…", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            installed -> Text("Installed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else -> FilledTonalButton(onClick = onDownload, enabled = enabled && !cannotRun) { Text("Get") }
+        }
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+}
+
+/** What the update check found, with the next step it offers. */
+@Composable
+private fun UpdateDialog(r: Updates.Result, state: HomeState, actions: HomeActions, onShowSystems: () -> Unit) {
+    val updates = state.romUpdates
+    fun names(ids: Set<String>) = state.roms.filter { it.id in ids }.sortedBy { it.androidApi }.joinToString("\n") { "• " + it.name }
+    AlertDialog(
+        onDismissRequest = actions::dismissUpdate,
+        icon = { Icon(Icons.Filled.Refresh, contentDescription = null) },
+        title = { Text("Updates") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("update-result")) {
+                when (r) {
+                    is Updates.Result.Found -> {
+                        Text(
+                            if (r.appUpdate) "Nestbox ${r.release.version} is available."
+                            else "Nestbox is up to date (${r.release.version} is the latest).",
+                        )
+                        if (updates.isNotEmpty()) {
+                            Text("Newer builds of installed systems:\n" + names(updates.keys))
+                        } else if (r.romBuilds.isNotEmpty() && r.unknownRoms.isEmpty()) {
+                            Text("The installed systems are up to date.")
+                        }
+                        if (r.unknownRoms.isNotEmpty()) Text("Could not be checked:\n" + names(r.unknownRoms))
+                    }
+                    Updates.Result.NoRelease -> Text("No release has been published yet.")
+                    is Updates.Result.Failed -> Text("The check failed: ${r.reason}")
+                }
+                Text(
+                    "This asked github.com/${Updates.REPO} for its latest release; nothing else was sent.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        },
+        confirmButton = {
+            Row {
+                if (r is Updates.Result.Found && r.appUpdate) {
+                    TextButton(onClick = { actions.openPage(r.release.page) }) { Text("Release page") }
+                }
+                if (r is Updates.Result.Found && updates.isNotEmpty()) {
+                    TextButton(onClick = { actions.dismissUpdate(); onShowSystems() }) { Text("Show systems") }
+                }
+                TextButton(onClick = actions::dismissUpdate) { Text("Close") }
+            }
+        },
+    )
+}
+
+@Composable
+private fun AboutDialog(version: String, actions: HomeActions, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Image(painterResource(R.drawable.nestbox_logo), contentDescription = null, modifier = Modifier.size(64.dp)) },
+        title = { Text("Nestbox" + if (version.isNotEmpty()) " $version" else "") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("about")) {
+                Text("Older Android versions, from 4.4 to 13, as virtual phones inside an app. No root, no ads, no telemetry.")
+                Text(
+                    "Free software under the GNU General Public License, version 3 or later. " +
+                        "Nestbox is in alpha: expect rough edges.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        dismissButton = {
+            TextButton(onClick = { onDismiss(); actions.openPage(PROJECT_PAGE) }) { Text("Project page") }
+        },
+    )
+}
+
+/**
+ * The screens as radio buttons (card K8), tagged `screen-WxH@DPI`: this
+ * phone's own screen first, marked recommended, when the guest can have
+ * it ([host]), then the presets. A screen that is neither (set by hand in
+ * `container.json`) is listed too, so that it stays selected.
+ */
+@Composable
+fun ScreenChoice(selected: Library.Screen, host: Library.Screen?, onSelect: (Library.Screen) -> Unit) {
+    Column {
+        Text("Screen", style = MaterialTheme.typography.labelLarge)
+        val options = (listOfNotNull(host) + Library.Screen.PRESETS + selected).distinct()
+        for (o in options) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+                    .selectable(selected = o == selected, onClick = { onSelect(o) })
+                    .testTag("screen-${o.arg}"),
+            ) {
+                RadioButton(selected = o == selected, onClick = { onSelect(o) })
+                Text(if (o == host) "This phone's screen: ${o.label} (recommended)" else o.label)
+            }
+        }
+        Text(
+            "Larger screens look sharper but are slower when the GPU is off.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun CreateDialog(
+    roms: List<Library.Rom>,
+    host: Library.Screen?,
+    /** Guests with 32-bit code can start here ([HomeState.canRun32]). */
+    canRun32: Boolean,
+    onDismiss: () -> Unit,
+    onCreate: (String, String, Library.Screen) -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    val sorted = remember(roms) { roms.sortedWith(compareBy({ it.androidApi }, { it.name })) }
+    // The recommended system if it is installed, else the first this phone can run.
+    var romId by remember {
+        val runnable = sorted.filter { canRun32 || !it.needs32Bit }
+        mutableStateOf((runnable.firstOrNull { it.id == Updates.ROM_ID } ?: runnable.firstOrNull() ?: sorted.firstOrNull())?.id)
+    }
+    // The phone's own screen when the guest can have it.
+    var screen by remember { mutableStateOf(host ?: Library.Screen.DEFAULT) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(NbIcons.Smartphone, contentDescription = null) },
+        title = { Text("New virtual phone") },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.take(40) },
+                    label = { Text("Name") },
+                    placeholder = { Text("Its system's name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("new-name"),
+                )
+                Text("System", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
+                for (r in sorted) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().selectable(selected = romId == r.id, onClick = { romId = r.id }),
+                    ) {
+                        RadioButton(selected = romId == r.id, onClick = { romId = r.id })
+                        Text(
+                            r.name + (if (r.verified) "" else " (unverified)") +
+                                if (r.needs32Bit && !canRun32) " (needs 32-bit, cannot start here)" else "",
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            Library.androidVersion(r.androidApi) ?: "",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                ScreenChoice(screen, host) { screen = it }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = romId != null, onClick = { onCreate(romId!!, name.trim(), screen) }) { Text("Create") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}

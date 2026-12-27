@@ -1,0 +1,37 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+.kotlin/
+.cxx/
+.idea/
+*.iml
+
+# Native outputs copied in by tools/nb.py
+app/src/main/jniLibs/
+
+# Rust
+runtime/target/
+tools/nb-sign/target/
+
+# Signing keys: only public keys (keys/*.pub) belong here. The ROM signing
+# secret key lives in the user's profile (~/.nestbox/rom-signing.key).
+*.key
+*.minisig.tmp
+# The APK release key and its password stay in ~/.nestbox too
+# (docs/specs/release.md section 3). NestboxNet's key is public on purpose.
+*.p12
+*.jks
+*.keystore
+*.pass
+!guest-net/nestboxnet-public.p12
+
+# Python
+__pycache__/
+
+# Local guest images (SDK-licensed or large; never commit)
+rootfs/
+*.img
+*.tar.zst

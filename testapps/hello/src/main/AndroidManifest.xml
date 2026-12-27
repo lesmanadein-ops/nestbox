@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- RecordActivity (audio tests); a test grants it with pm grant. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- NetActivity (network tests). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application
+        android:label="Nestbox Hello"
+        android:icon="@android:drawable/sym_def_app_icon"
+        android:allowBackup="false">
+        <activity
+            android:name=".HelloActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ToneActivity"
+            android:exported="true" />
+        <activity
+            android:name=".RecordActivity"
+            android:exported="true" />
+        <activity
+            android:name=".TextActivity"
+            android:exported="true"
+            android:windowSoftInputMode="stateAlwaysHidden" />
+        <activity
+            android:name=".NetActivity"
+            android:exported="true" />
+        <activity
+            android:name=".SensorActivity"
+            android:exported="true" />
+    </application>
+</manifest>

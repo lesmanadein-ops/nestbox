@@ -1,0 +1,93 @@
+name: Build APK (Rust Opt + A16 Ready)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-24.04
+    env:
+      DEPOT_TOOLS_UPDATE: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true # nb-a32 Dynarmic and Boost
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: dtolnay/rust-toolchain@1.100.0
+        with:
+          targets: aarch64-linux-android, armv7-linux-androideabi
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: runtime
+
+      - run: cargo install cargo-ndk --version 4.1.2 --locked
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0 ndk;29.0.14206865 cmake;3.31.6"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install depot_tools (for ANGLE)
+        run: |
+          git init "$HOME/depot_tools"
+          git -C "$HOME/depot_tools" remote add origin https://chromium.googlesource.com/chromium/tools/depot_tools.git
+          git -C "$HOME/depot_tools" fetch --depth 1 origin f16280dcfa3b87960a46ddd57f019f0f6a66c683
+          git -C "$HOME/depot_tools" checkout -q FETCH_HEAD
+          DEPOT_TOOLS_UPDATE=0 "$HOME/depot_tools/ensure_bootstrap"
+          echo "$HOME/depot_tools" >> "$GITHUB_PATH"
+
+      - name: ANGLE cache key
+        id: angle-key
+        run: |
+          key=$(python3 -c 'import sys; sys.path.insert(0, "tools"); import nb; print(nb.angle_cache_key())')
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: build/angle-arm64
+          key: ${{ steps.angle-key.outputs.key }}
+
+      - name: Build native Rust runtime, nb-a32, SwiftShader & ANGLE
+        run: python3 -c 'import sys; sys.path.insert(0, "tools"); import nb; nb.build_runtime()'
+
+      - name: Restore persistent keystore (if configured)
+        id: ks
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "has_ks=true" >> "$GITHUB_OUTPUT"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "has_ks=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build APK (in-place auto versionCode)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ "${{ steps.ks.outputs.has_ks }}" = "true" ]; then
+            ./gradlew :app:assembleRelease -PnbVersionCode=${{ github.run_number }}
+          else
+            ./gradlew :app:assembleDebug -PnbVersionCode=${{ github.run_number }}
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nestbox-apk-build-${{ github.run_number }}
+          path: app/build/outputs/apk/**/*.apk

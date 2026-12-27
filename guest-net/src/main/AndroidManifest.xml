@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Runs inside the guest system, as a privileged system app. Persistent:
+     the guest's activity manager starts it at boot and restarts it if it
+     dies. Direct-boot aware: the network exists before the user unlocks. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.CONNECTIVITY_INTERNAL" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Android 11 and later: registering a network. A signature permission,
+         granted with the platform-signed build (network.md section 6). -->
+    <uses-permission android:name="android.permission.NETWORK_FACTORY" />
+
+    <application
+        android:name=".NetApp"
+        android:label="Nestbox network"
+        android:persistent="true"
+        android:directBootAware="true"
+        android:allowBackup="false" />
+</manifest>

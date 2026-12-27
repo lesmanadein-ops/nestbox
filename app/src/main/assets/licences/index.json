@@ -1,0 +1,1219 @@
+{
+ "components": [
+  {
+   "name": "Nestbox",
+   "version": "",
+   "licence": "GPL-3.0-or-later",
+   "origin": "this app",
+   "texts": [
+    "31a3d460bb3c.txt"
+   ]
+  },
+  {
+   "name": "Android emulator OpenGL renderer (emugl)",
+   "version": "emu-2.0-release",
+   "licence": "Apache-2.0",
+   "origin": "C++, renderer/emugl",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "SwiftShader",
+   "version": "4c0f888d7ef8",
+   "licence": "Apache-2.0",
+   "origin": "C++, OpenGL ES on the CPU (renderer)",
+   "texts": [
+    "2b8b815229aa.txt"
+   ]
+  },
+  {
+   "name": "LLVM (in SwiftShader)",
+   "version": "10.0",
+   "licence": "Apache-2.0 WITH LLVM-exception",
+   "origin": "C++, SwiftShader's JIT",
+   "texts": [
+    "af07f365643f.txt"
+   ]
+  },
+  {
+   "name": "ANGLE",
+   "version": "1166eec4c0b1",
+   "licence": "BSD-3-Clause",
+   "origin": "C++, OpenGL ES and EGL on Vulkan (renderer)",
+   "texts": [
+    "37126a0eda0b.txt"
+   ]
+  },
+  {
+   "name": "abseil-cpp (in ANGLE)",
+   "version": "cc230bcfdbc1",
+   "licence": "Apache-2.0",
+   "origin": "C++, ANGLE's Vulkan backend",
+   "texts": [
+    "77ca6ddbb42e.txt"
+   ]
+  },
+  {
+   "name": "SPIRV-Tools (in ANGLE)",
+   "version": "ada1771a9f7a",
+   "licence": "Apache-2.0",
+   "origin": "C++, ANGLE's shader compiler",
+   "texts": [
+    "2b8b815229aa.txt"
+   ]
+  },
+  {
+   "name": "SPIRV-Headers (in ANGLE)",
+   "version": "0e710677989b",
+   "licence": "MIT / Apache-2.0",
+   "origin": "C++, ANGLE's shader compiler",
+   "texts": [
+    "438253baaf6f.txt",
+    "2b8b815229aa.txt"
+   ]
+  },
+  {
+   "name": "Vulkan-Headers (in ANGLE)",
+   "version": "78c359741d85",
+   "licence": "Apache-2.0",
+   "origin": "C++, ANGLE's Vulkan backend",
+   "texts": [
+    "2b8b815229aa.txt"
+   ]
+  },
+  {
+   "name": "libc++ (in ANGLE)",
+   "version": "4f05e20cbe1d",
+   "licence": "Apache-2.0 WITH LLVM-exception",
+   "origin": "C++, ANGLE's C++ standard library",
+   "texts": [
+    "7b75a5471af8.txt"
+   ]
+  },
+  {
+   "name": "libc++abi (in ANGLE)",
+   "version": "94c5d7a8edc0",
+   "licence": "Apache-2.0 WITH LLVM-exception",
+   "origin": "C++, ANGLE's C++ standard library",
+   "texts": [
+    "11156021d878.txt"
+   ]
+  },
+  {
+   "name": "libunwind (in ANGLE)",
+   "version": "e2e6f2a67e94",
+   "licence": "Apache-2.0 WITH LLVM-exception",
+   "origin": "C++, ANGLE's unwinder",
+   "texts": [
+    "d79062af10a3.txt"
+   ]
+  },
+  {
+   "name": "zlib (in ANGLE)",
+   "version": "788cb3c270e8",
+   "licence": "Zlib",
+   "origin": "C++, ANGLE's Vulkan backend",
+   "texts": [
+    "0d61b31499ef.txt"
+   ]
+  },
+  {
+   "name": "cpu_features (in ANGLE)",
+   "version": "936b9ab5515d",
+   "licence": "Apache-2.0",
+   "origin": "C++, ANGLE's Vulkan backend",
+   "texts": [
+    "05c9c329f6de.txt"
+   ]
+  },
+  {
+   "name": "VulkanMemoryAllocator (in ANGLE)",
+   "version": "56300b29fbfc",
+   "licence": "MIT",
+   "origin": "C++, ANGLE's Vulkan backend",
+   "texts": [
+    "3239ac591d8a.txt"
+   ]
+  },
+  {
+   "name": "volk (in ANGLE)",
+   "version": "1ee0b6642ecb",
+   "licence": "MIT",
+   "origin": "C++, ANGLE's Vulkan loader",
+   "texts": [
+    "f12c9d338be9.txt"
+   ]
+  },
+  {
+   "name": "xxHash (in ANGLE)",
+   "version": "0.8.2",
+   "licence": "BSD-2-Clause",
+   "origin": "C++, ANGLE's common library",
+   "texts": [
+    "390f8904578d.txt"
+   ]
+  },
+  {
+   "name": "Granite etc_decoder (in ANGLE)",
+   "version": "cbc9cc966d2b",
+   "licence": "MIT",
+   "origin": "C++, ANGLE's Vulkan shaders",
+   "texts": [
+    "7cbf6ce25dc8.txt"
+   ]
+  },
+  {
+   "name": "FidelityFX SPD (in ANGLE)",
+   "version": "1.0",
+   "licence": "MIT",
+   "origin": "C++, ANGLE's Vulkan shaders",
+   "texts": [
+    "18f2c8a1b686.txt"
+   ]
+  },
+  {
+   "name": "Dynarmic",
+   "version": "dee4fc9afe16",
+   "licence": "0BSD",
+   "origin": "C++, 32-bit ARM translation (nb-a32), with Nestbox's patches",
+   "texts": [
+    "d8d045bca1c0.txt"
+   ]
+  },
+  {
+   "name": "fmt (in Dynarmic)",
+   "version": "",
+   "licence": "MIT",
+   "origin": "C++, nb-a32",
+   "texts": [
+    "1606b4a09dd2.txt"
+   ]
+  },
+  {
+   "name": "mcl (in Dynarmic)",
+   "version": "",
+   "licence": "MIT",
+   "origin": "C++, nb-a32",
+   "texts": [
+    "da59fe7ab3d4.txt"
+   ]
+  },
+  {
+   "name": "oaknut (in Dynarmic)",
+   "version": "",
+   "licence": "MIT",
+   "origin": "C++, nb-a32's arm64 assembler",
+   "texts": [
+    "6bdf7b63555e.txt"
+   ]
+  },
+  {
+   "name": "robin-map (in Dynarmic)",
+   "version": "",
+   "licence": "MIT",
+   "origin": "C++, nb-a32",
+   "texts": [
+    "e0d5bca8b8d5.txt"
+   ]
+  },
+  {
+   "name": "Boost (headers)",
+   "version": "",
+   "licence": "BSL-1.0",
+   "origin": "C++, nb-a32",
+   "texts": [
+    "3cba29011be2.txt"
+   ]
+  },
+  {
+   "name": "libc",
+   "version": "0.2.191",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "6e5c4711bcae.txt",
+    "2a33c3c5704d.txt"
+   ]
+  },
+  {
+   "name": "minisign-verify",
+   "version": "0.2.5",
+   "licence": "MIT",
+   "origin": "Rust crate",
+   "texts": [
+    "612c61e5e4c4.txt"
+   ]
+  },
+  {
+   "name": "ruzstd",
+   "version": "0.8.3",
+   "licence": "MIT",
+   "origin": "Rust crate",
+   "texts": [
+    "ab6bfaf50e69.txt"
+   ]
+  },
+  {
+   "name": "twox-hash",
+   "version": "2.1.5",
+   "licence": "MIT",
+   "origin": "Rust crate",
+   "texts": [
+    "5f75b8a81d45.txt"
+   ]
+  },
+  {
+   "name": "serde",
+   "version": "1.0.229",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "6e5c4711bcae.txt",
+    "ce3a2603094e.txt"
+   ]
+  },
+  {
+   "name": "serde_core",
+   "version": "1.0.229",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "6e5c4711bcae.txt",
+    "ce3a2603094e.txt"
+   ]
+  },
+  {
+   "name": "serde_json",
+   "version": "1.0.154",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "6e5c4711bcae.txt",
+    "ce3a2603094e.txt"
+   ]
+  },
+  {
+   "name": "itoa",
+   "version": "1.0.19",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "6e5c4711bcae.txt",
+    "ce3a2603094e.txt"
+   ]
+  },
+  {
+   "name": "memchr",
+   "version": "2.8.3",
+   "licence": "Unlicense OR MIT",
+   "origin": "Rust crate",
+   "texts": [
+    "dd445710e6e4.txt",
+    "4c8990add918.txt",
+    "ff007ce11f3f.txt"
+   ]
+  },
+  {
+   "name": "zmij",
+   "version": "1.0.23",
+   "licence": "MIT",
+   "origin": "Rust crate",
+   "texts": [
+    "ce3a2603094e.txt"
+   ]
+  },
+  {
+   "name": "sha2",
+   "version": "0.10.9",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "422e6fd98077.txt",
+    "1741e5596832.txt"
+   ]
+  },
+  {
+   "name": "cfg-if",
+   "version": "1.0.5",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "5798832c3166.txt",
+    "3b042d3d9719.txt"
+   ]
+  },
+  {
+   "name": "cpufeatures",
+   "version": "0.2.17",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "422e6fd98077.txt",
+    "d9f4b30aad1a.txt"
+   ]
+  },
+  {
+   "name": "digest",
+   "version": "0.10.7",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "422e6fd98077.txt",
+    "9c6e81caeb17.txt"
+   ]
+  },
+  {
+   "name": "block-buffer",
+   "version": "0.10.4",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "422e6fd98077.txt",
+    "aca18f6eebf5.txt"
+   ]
+  },
+  {
+   "name": "generic-array",
+   "version": "0.14.7",
+   "licence": "MIT",
+   "origin": "Rust crate",
+   "texts": [
+    "d592953d137c.txt"
+   ]
+  },
+  {
+   "name": "typenum",
+   "version": "1.20.1",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "481e4be7d70c.txt",
+    "69facfd64b2a.txt",
+    "5984f5244c7b.txt"
+   ]
+  },
+  {
+   "name": "crypto-common",
+   "version": "0.1.7",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "422e6fd98077.txt",
+    "7ca2c8073792.txt"
+   ]
+  },
+  {
+   "name": "tar",
+   "version": "0.4.46",
+   "licence": "MIT OR Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "5798832c3166.txt",
+    "2c61ff79c01c.txt"
+   ]
+  },
+  {
+   "name": "filetime",
+   "version": "0.2.30",
+   "licence": "MIT/Apache-2.0",
+   "origin": "Rust crate",
+   "texts": [
+    "5798832c3166.txt",
+    "3b042d3d9719.txt"
+   ]
+  },
+  {
+   "name": "androidx.activity:activity",
+   "version": "1.11.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.activity:activity-compose",
+   "version": "1.11.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.activity:activity-ktx",
+   "version": "1.11.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.annotation:annotation",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.annotation:annotation-experimental",
+   "version": "1.4.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.annotation:annotation-jvm",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.arch.core:core-common",
+   "version": "2.2.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.arch.core:core-runtime",
+   "version": "2.2.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.autofill:autofill",
+   "version": "1.0.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.collection:collection",
+   "version": "1.5.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.collection:collection-jvm",
+   "version": "1.5.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.collection:collection-ktx",
+   "version": "1.5.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.animation:animation",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.animation:animation-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.animation:animation-core",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.animation:animation-core-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.foundation:foundation",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.foundation:foundation-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.foundation:foundation-layout",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.foundation:foundation-layout-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.material:material-icons-core",
+   "version": "1.7.8",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.material:material-icons-core-android",
+   "version": "1.7.8",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.material:material-ripple",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.material:material-ripple-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.material3:material3",
+   "version": "1.3.2",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.material3:material3-android",
+   "version": "1.3.2",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.runtime:runtime",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.runtime:runtime-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.runtime:runtime-annotation",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.runtime:runtime-annotation-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.runtime:runtime-saveable",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.runtime:runtime-saveable-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.ui:ui",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.ui:ui-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.ui:ui-geometry",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.ui:ui-geometry-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.ui:ui-graphics",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.ui:ui-graphics-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.ui:ui-text",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.ui:ui-text-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.ui:ui-unit",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.ui:ui-unit-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.ui:ui-util",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.compose.ui:ui-util-android",
+   "version": "1.9.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.concurrent:concurrent-futures",
+   "version": "1.1.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.core:core",
+   "version": "1.17.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.core:core-ktx",
+   "version": "1.17.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.core:core-viewtree",
+   "version": "1.0.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.customview:customview-poolingcontainer",
+   "version": "1.0.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.emoji2:emoji2",
+   "version": "1.4.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.graphics:graphics-path",
+   "version": "1.0.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.interpolator:interpolator",
+   "version": "1.0.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-common",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-common-java8",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-common-jvm",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-livedata-core",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-process",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-runtime",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-runtime-android",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-runtime-compose",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-runtime-compose-android",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-runtime-ktx",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-runtime-ktx-android",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-viewmodel",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-viewmodel-android",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-viewmodel-ktx",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-viewmodel-savedstate",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.lifecycle:lifecycle-viewmodel-savedstate-android",
+   "version": "2.9.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.profileinstaller:profileinstaller",
+   "version": "1.4.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.savedstate:savedstate",
+   "version": "1.3.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.savedstate:savedstate-android",
+   "version": "1.3.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.savedstate:savedstate-compose",
+   "version": "1.3.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.savedstate:savedstate-compose-android",
+   "version": "1.3.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.savedstate:savedstate-ktx",
+   "version": "1.3.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.startup:startup-runtime",
+   "version": "1.1.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.tracing:tracing",
+   "version": "1.2.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "androidx.versionedparcelable:versionedparcelable",
+   "version": "1.1.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "com.google.guava:listenablefuture",
+   "version": "1.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "dev.rikka.shizuku:aidl",
+   "version": "13.1.5",
+   "licence": "MIT License",
+   "origin": "Android library",
+   "texts": [
+    "9758ba6065c4.txt"
+   ]
+  },
+  {
+   "name": "dev.rikka.shizuku:api",
+   "version": "13.1.5",
+   "licence": "MIT License",
+   "origin": "Android library",
+   "texts": [
+    "9758ba6065c4.txt"
+   ]
+  },
+  {
+   "name": "dev.rikka.shizuku:provider",
+   "version": "13.1.5",
+   "licence": "MIT License",
+   "origin": "Android library",
+   "texts": [
+    "9758ba6065c4.txt"
+   ]
+  },
+  {
+   "name": "dev.rikka.shizuku:shared",
+   "version": "13.1.5",
+   "licence": "MIT License",
+   "origin": "Android library",
+   "texts": [
+    "9758ba6065c4.txt"
+   ]
+  },
+  {
+   "name": "org.jetbrains:annotations",
+   "version": "23.0.0",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "org.jetbrains.kotlin:kotlin-stdlib",
+   "version": "2.2.20",
+   "licence": "Apache-2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "org.jetbrains.kotlinx:kotlinx-coroutines-android",
+   "version": "1.8.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
+   "version": "1.8.1",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
+   "version": "1.7.3",
+   "licence": "The Apache Software License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  },
+  {
+   "name": "org.jspecify:jspecify",
+   "version": "1.0.0",
+   "licence": "The Apache License, Version 2.0",
+   "origin": "Android library",
+   "texts": [
+    "6e5c4711bcae.txt"
+   ]
+  }
+ ]
+}

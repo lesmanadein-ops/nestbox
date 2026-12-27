@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nestbox's virtual phone (card R7), the Android 4.4 version (E4): what
+     it has, in place of AOSP's handheld_core_hardware.xml, which also
+     claims a camera, network location and Bluetooth, which Nestbox does
+     not have, and apps that need them should know. The motion sensors are
+     the phone's (card D5). Android 4.4 has no Ethernet feature file. -->
+<permissions>
+    <feature name="android.hardware.audio.output" />
+    <feature name="android.hardware.microphone" />
+    <feature name="android.hardware.location" />
+    <feature name="android.hardware.sensor.accelerometer" />
+    <feature name="android.hardware.sensor.gyroscope" />
+    <feature name="android.hardware.sensor.compass" />
+    <feature name="android.hardware.touchscreen" />
+    <feature name="android.hardware.screen.portrait" />
+    <feature name="android.hardware.screen.landscape" />
+
+    <feature name="android.software.app_widgets" />
+    <feature name="android.software.voice_recognizers" />
+    <feature name="android.software.backup" />
+    <feature name="android.software.home_screen" />
+    <feature name="android.software.input_methods" />
+    <feature name="android.software.print" />
+    <feature name="android.software.device_admin" />
+</permissions>
