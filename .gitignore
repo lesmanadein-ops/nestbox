@@ -35,3 +35,4 @@ __pycache__/
 rootfs/
 *.img
 *.tar.zst
+!guest-net/aosp-platform-test.p12
