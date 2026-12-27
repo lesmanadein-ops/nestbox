@@ -34,7 +34,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 
 /** One virtual phone's settings screen (cards K7, K8). */
@@ -216,17 +221,55 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, modifier: Mod
                 )
             }
 
-            SectionHeading("Logs")
+            var showLogDialog by remember { mutableStateOf(false) }
+            var liveLogText by remember { mutableStateOf("") }
+            val clipboard = LocalClipboardManager.current
+
+            SectionHeading("Log Proses")
             Text(
-                "Saves the logs of this virtual phone as a zip file, for a bug report. " +
-                    "They can contain the names of apps and websites used in it; look through them before sharing.",
+                "Lihat log proses langsung (termasuk status audio & error) atau ekspor semua log ke file zip.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(onClick = actions::exportLogs, enabled = !state.exporting, modifier = Modifier.padding(top = 4.dp)) {
-                Text("Export logs…")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                OutlinedButton(onClick = {
+                    liveLogText = AppLog.dump()
+                    showLogDialog = true
+                }) {
+                    Text("Lihat log")
+                }
+                OutlinedButton(onClick = actions::exportLogs, enabled = !state.exporting) {
+                    Text("Ekspor zip…")
+                }
             }
             if (state.exporting) LinearProgressIndicator(Modifier.fillMaxWidth())
+
+            if (showLogDialog) {
+                AlertDialog(
+                    onDismissRequest = { showLogDialog = false },
+                    title = { Text("Log Proses Nestbox") },
+                    text = {
+                        Text(
+                            text = liveLogText,
+                            fontFamily = FontFamily.Monospace,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier
+                                .verticalScroll(rememberScrollState())
+                                .horizontalScroll(rememberScrollState()),
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showLogDialog = false }) { Text("Tutup") }
+                    },
+                    dismissButton = {
+                        Row {
+                            TextButton(onClick = { liveLogText = AppLog.dump() }) { Text("Segarkan") }
+                            TextButton(onClick = { clipboard.setText(AnnotatedString(liveLogText)) }) { Text("Salin") }
+                            TextButton(onClick = { AppLog.clear(); liveLogText = AppLog.dump() }) { Text("Bersihkan") }
+                        }
+                    },
+                )
+            }
         }
     }
 }

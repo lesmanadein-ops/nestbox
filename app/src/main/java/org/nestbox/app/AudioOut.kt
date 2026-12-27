@@ -55,7 +55,7 @@ object AudioOut {
             try {
                 play(s, me, logLevels)
             } catch (e: Exception) {
-                if (worker === me) Log.w(TAG, "audio stopped: $e")
+                if (worker === me) { Log.w(TAG, "audio stopped: $e"); AppLog.add("Audio", "terhenti: $e") }
             } finally {
                 try {
                     s.close()
@@ -96,7 +96,7 @@ object AudioOut {
             .setBufferSizeInBytes(maxOf(minBuf, RATE * 4 / 10))
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
-        Log.i(TAG, "connected to the guest's sound")
+        Log.i(TAG, "connected to the guest's sound"); AppLog.add("Audio", "terhubung ke suara guest (48kHz stereo)")
         s.soTimeout = IDLE_MS
         val input = s.inputStream
         val buf = ByteArray(64 * 1024)

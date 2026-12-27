@@ -208,7 +208,7 @@ fun HomeScreen(
                     selected = tab == HomeTab.PHONES,
                     onClick = { tab = HomeTab.PHONES },
                     icon = { Icon(NbIcons.Smartphone, contentDescription = null) },
-                    label = { Text("Phones") },
+                    label = { Text("Ponsel") },
                     modifier = Modifier.testTag("tab-phones"),
                 )
                 NavigationBarItem(
@@ -220,7 +220,7 @@ fun HomeScreen(
                             Icon(NbIcons.Layers, contentDescription = if (updates > 0) "Updates available" else null)
                         }
                     },
-                    label = { Text("Systems") },
+                    label = { Text("Sistem") },
                     modifier = Modifier.testTag("tab-systems"),
                 )
             }
@@ -696,7 +696,7 @@ private fun SystemsTab(state: HomeState, actions: HomeActions, modifier: Modifie
 
         item(key = "catalog-title") {
             Column(Modifier.padding(top = 16.dp)) {
-                SectionTitle("Download")
+                SectionTitle("Unduh")
                 Text(
                     "Nestbox's own builds of Android, from the project's latest release on GitHub. " +
                         "Each is checked against the project's signature before it is installed.",
@@ -721,7 +721,7 @@ private fun SystemsTab(state: HomeState, actions: HomeActions, modifier: Modifie
 
         item(key = "other-title") {
             Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionTitle("Other ROMs")
+                SectionTitle("ROM Lainnya")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = actions::importFile, enabled = !busy) {
                         Icon(NbIcons.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -772,7 +772,7 @@ private fun SystemsTab(state: HomeState, actions: HomeActions, modifier: Modifie
                     enabled = url.startsWith("https://") && url.length > 8,
                     onClick = { askingUrl = false; actions.importUrl(url) },
                     modifier = Modifier.testTag("rom-url-download"),
-                ) { Text("Download") }
+                ) { Text("Unduh") }
             },
             dismissButton = { TextButton(onClick = { askingUrl = false }) { Text("Cancel") } },
         )
@@ -794,7 +794,7 @@ private fun SectionTitle(text: String) {
 private fun InstalledTitle(state: HomeState, updates: Map<String, String>, actions: HomeActions) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            SectionTitle("Installed")
+            SectionTitle("Terinstal")
             if (state.roms.isNotEmpty() && state.romCheck.time > 0) {
                 val day = remember(state.romCheck.time) {
                     DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(state.romCheck.time))
@@ -909,7 +909,7 @@ private fun CatalogRow(
                 if (e.recommended) {
                     Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                         Text(
-                            "Start here",
+                            "Mulai di sini",
                             style = MaterialTheme.typography.labelSmall,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         )
@@ -934,8 +934,8 @@ private fun CatalogRow(
         }
         when {
             running -> Text("Downloading…", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            installed -> Text("Installed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            else -> FilledTonalButton(onClick = onDownload, enabled = enabled && !cannotRun) { Text("Get") }
+            installed -> Text("Terinstal", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else -> FilledTonalButton(onClick = onDownload, enabled = enabled && !cannotRun) { Text("Unduh") }
         }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))

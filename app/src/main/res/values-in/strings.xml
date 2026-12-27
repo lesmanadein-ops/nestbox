@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nestbox</string>
+
+    <string name="menu_handle">Menu Nestbox</string>
+    <string name="menu_virtual_phone">Ponsel virtual</string>
+    <string name="menu_android_version">Android %1$s</string>
+    <string name="menu_stop_title">Hentikan %1$s?</string>
+    <string name="menu_stop_text">Aplikasinya akan ditutup seperti mematikan HP. Tidak ada data yang dihapus.</string>
+    <string name="menu_stop_confirm">Hentikan</string>
+    <string name="menu_cancel">Batal</string>
+    <string name="menu_install_failed_title">Gagal memasang aplikasi</string>
+    <string name="common_ok">OK</string>
+
+    <string name="panel_close">Tutup</string>
+    <string name="panel_tab_system">Sistem</string>
+    <string name="panel_tab_apps">Aplikasi</string>
+    <string name="panel_tab_tools">Alat</string>
+    <string name="panel_row_system">Sistem</string>
+    <string name="panel_row_display">Layar</string>
+    <string name="panel_row_rendering">Rendering</string>
+    <string name="panel_row_cpu_memory">CPU · memori HP</string>
+    <string name="panel_row_live_fps">FPS langsung</string>
+    <string name="panel_row_guest_memory">Memori guest</string>
+    <string name="panel_row_phone_temp">Suhu HP</string>
+    <string name="panel_row_phone">Ponsel</string>
+    <string name="panel_row_engine">Mesin</string>
+    <string name="panel_display_value">%1$d×%2$d · %3$d dpi</string>
+    <string name="panel_render_gpu">GPU HP</string>
+    <string name="panel_render_swiftshader">SwiftShader (CPU)</string>
+    <string name="panel_render_guest_software">Rendering software guest</string>
+    <string name="panel_cpu_memory_value">%1$d core · %2$d GB</string>
+    <string name="panel_value_gb">%1$s GB</string>
+    <string name="panel_value_temp">%1$d°C</string>
+    <string name="panel_value_dash">—</string>
+    <string name="panel_console">Konsol</string>
+    <string name="panel_back">Kembali</string>
+    <string name="panel_home">Beranda</string>
+    <string name="panel_recents">Terbaru</string>
+    <string name="panel_stop">Hentikan</string>
+    <string name="panel_volume_up">Volume +</string>
+    <string name="panel_volume_down">Volume −</string>
+    <string name="panel_power">Daya</string>
+
+    <string name="phone_apps_search">Cari aplikasi di HP…</string>
+    <string name="phone_apps_loading">Memuat…</string>
+    <string name="phone_apps_empty">Tidak ada aplikasi yang cocok</string>
+    <string name="phone_apps_install">Pasang</string>
+    <string name="phone_apps_installing">Memasang…</string>
+    <string name="phone_apps_installed">Terpasang</string>
+    <string name="phone_apps_installed_toast">%1$s terpasang. Cek di daftar aplikasi ponsel virtual.</string>
+    <string name="phone_apps_size_mb">%1$s MB</string>
+    <string name="install_phone_not_found">%1$s tidak terpasang di HP ini.</string>
+    <string name="install_phone_no_files">File APK aplikasi tidak ditemukan di HP ini.</string>
+    <string name="install_phone_read_failed">File aplikasi gagal dibaca: %1$s</string>
+    <string name="install_phone_guest_not_running">Ponsel virtual belum berjalan. Nyalakan dulu.</string>
+    <string name="install_phone_no_guest">Belum ada ponsel virtual yang berjalan. Nyalakan satu dulu.</string>
+
+    <string name="tool_install_app">Pasang aplikasi…</string>
+    <string name="tool_install_detail">Pilih file APK dari HP ini</string>
+    <string name="tool_install_action">Pilih</string>
+    <string name="tool_capture">Tangkap layar</string>
+    <string name="tool_capture_detail">Simpan layar guest sebagai PNG</string>
+    <string name="tool_capture_action">Tangkap</string>
+    <string name="tool_stats">Statistik</string>
+    <string name="tool_stats_detail">Memori, CPU dan penyimpanan</string>
+    <string name="tool_view">Lihat</string>
+    <string name="tool_fps">Tampilan FPS</string>
+    <string name="tool_fps_detail_on">Tampil di atas ponsel virtual</string>
+    <string name="tool_fps_detail_off">Tersembunyi</string>
+    <string name="tool_settings">Pengaturan</string>
+    <string name="tool_settings_detail">Pengaturan ponsel virtual</string>
+    <string name="tool_toggle_on">AKTIF</string>
+    <string name="tool_toggle_off">MATI</string>
+    <string name="tool_open">Buka</string>
+    <string name="tool_clipboard">Sinkron clipboard</string>
+    <string name="tool_clipboard_detail">Teks HP → guest</string>
+    <string name="tool_send">Kirim</string>
+    <string name="tool_clipboard_empty">Clipboard HP kosong</string>
+    <string name="tool_clipboard_sent">Terkirim ke clipboard guest</string>
+    <string name="tool_diagnostics">Diagnostik guest</string>
+    <string name="tool_diagnostics_detail">Log mesin dan log kernel</string>
+
+    <string name="diag_title">Diagnostik guest</string>
+    <string name="diag_close">Tutup</string>
+    <string name="diag_copy">Salin</string>
+    <string name="diag_reload">Muat ulang</string>
+    <string name="diag_clip_label">Diagnostik Nestbox</string>
+    <string name="diag_none">(kosong)</string>
+    <string name="diag_header">== Diagnostik Nestbox ==</string>
+    <string name="diag_uptime">uptime: %1$s</string>
+    <string name="diag_load">load: %1$s</string>
+    <string name="diag_na">t/a</string>
+    <string name="diag_engine">== Log mesin ==</string>
+    <string name="diag_kernel">== Log kernel (kmsg.log) ==</string>
+
+    <string name="hud_fps">%1$d FPS • %2$s ms • %3$d%% CPU</string>
+    <string name="hud_fps_zero">0 FPS • — ms • %1$d%% CPU</string>
+    <string name="hud_connecting">Menghubungkan • %1$d%% CPU</string>
+</resources>
