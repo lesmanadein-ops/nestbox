@@ -59,6 +59,23 @@ jobs:
           path: build/angle-arm64
           key: ${{ steps.angle-key.outputs.key }}
 
+      - name: Fetch nb-a32 submodules (exact pinned SHAs)
+        run: |
+          if [ ! -f runtime/nb-a32/third_party/dynarmic/CMakeLists.txt ]; then
+            mkdir -p runtime/nb-a32/third_party
+            DYN_SHA=$(curl -fsSL https://api.github.com/repos/BrainCluster/nestbox/contents/runtime/nb-a32/third_party/dynarmic | python3 -c "import sys,json; print(json.load(sys.stdin)['sha'])")
+            BOOST_SHA=$(curl -fsSL https://api.github.com/repos/BrainCluster/nestbox/contents/runtime/nb-a32/third_party/ext-boost | python3 -c "import sys,json; print(json.load(sys.stdin)['sha'])")
+            echo "Pinned dynarmic=$DYN_SHA ext-boost=$BOOST_SHA"
+            git init runtime/nb-a32/third_party/dynarmic
+            git -C runtime/nb-a32/third_party/dynarmic remote add origin https://github.com/dima-xd/dynarmic.git
+            git -C runtime/nb-a32/third_party/dynarmic fetch --depth 1 origin "$DYN_SHA"
+            git -C runtime/nb-a32/third_party/dynarmic checkout -q FETCH_HEAD
+            git init runtime/nb-a32/third_party/ext-boost
+            git -C runtime/nb-a32/third_party/ext-boost remote add origin https://github.com/Vita3K/ext-boost.git
+            git -C runtime/nb-a32/third_party/ext-boost fetch --depth 1 origin "$BOOST_SHA"
+            git -C runtime/nb-a32/third_party/ext-boost checkout -q FETCH_HEAD
+          fi
+
       - name: Build native Rust runtime, nb-a32, SwiftShader & ANGLE
         run: python3 -c 'import sys; sys.path.insert(0, "tools"); import nb; nb.build_runtime()'
 
