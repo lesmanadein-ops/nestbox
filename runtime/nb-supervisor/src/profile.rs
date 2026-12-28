@@ -303,6 +303,14 @@ impl Rom {
         {
             words.push("androidboot.qemu=1".into());
         }
+        // Android 12/13 goldfish-logcat expands ${ro.boot.logcat}; without it
+        // init respawns goldfish-logcat continuously (~230 ms loop).
+        if self.android_api >= 31
+            && bits & GOLDFISH != 0
+            && !self.boot_props.contains_key("ro.boot.logcat")
+        {
+            words.push("androidboot.logcat=*:I".into());
+        }
         // Becomes ro.kernel.qemu.gles, which the emulator image's EGL
         // loader and gralloc read.
         if o.gpu && bits & GOLDFISH != 0 {
