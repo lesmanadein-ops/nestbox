@@ -56,12 +56,23 @@ object LogExport {
                 } else {
                     listOf("-b", "all")
                 }
-                val r = GuestShell.run(
-                    context, listOf("/system/bin/logcat", "-d") + buffers + listOf("-v", "threadtime"), 60, containerId,
-                )
-                put(GUEST_LOGCAT, (r.output + if (r.exitCode != 0) "\n(logcat exited with ${r.exitCode})\n" else "").toByteArray())
+                val gLog = try {
+                    val r = GuestShell.run(
+                        context, listOf("/system/bin/logcat", "-d") + buffers + listOf("-v", "threadtime"), 10, containerId,
+                    )
+                    r.output + if (r.exitCode != 0) "\n(logcat exited with ${r.exitCode})\n" else ""
+                } catch (e: Exception) {
+                    "(guest logcat gagal/timeout: $e)\n"
+                }
+                put(GUEST_LOGCAT, gLog.toByteArray())
+            }
+            val appFile = File(context.filesDir, "applog.txt")
+            if (appFile.exists() && appFile.length() > 0L) {
+                put("applog.txt", appFile.readBytes())
             }
             put(APP_LOGCAT, appLogcat().toByteArray())
+            zip.finish()
+            zip.flush()
         }
         return names
     }

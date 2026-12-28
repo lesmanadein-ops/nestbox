@@ -73,11 +73,18 @@ class SettingsActivity : ComponentActivity() {
         state = state?.copy(exporting = true, message = null)
         thread(name = "nb-log-export") {
             val message = try {
-                val out = contentResolver.openOutputStream(uri) ?: throw IllegalStateException("cannot open the file")
-                val names = LogExport.write(this, id, out)
-                "Saved ${names.size} files."
+                val out = contentResolver.openOutputStream(uri, "wt")
+                    ?: throw IllegalStateException("tidak bisa membuka file tujuan")
+                val names = out.use { stream ->
+                    val n = LogExport.write(this, id, stream)
+                    stream.flush()
+                    n
+                }
+                AppLog.add("Export", "berhasil simpan ${names.size} file: ${names.joinToString()}")
+                "Tersimpan ${names.size} file."
             } catch (e: Exception) {
-                "Not saved: ${e.message}"
+                AppLog.add("Export", "gagal: $e")
+                "Gagal menyimpan: ${e.message}"
             }
             runOnUiThread { state = state?.copy(exporting = false, message = message) }
         }
